@@ -63,6 +63,8 @@ Self-hosted monitoring that alerts me when a service goes down, ideally before m
 |IP Family|IPv4||
 ## Status Page
 
+![Uptime Kuma status page](images/uptime-kuma-status-page.png)
+
 - Slug: `homelab`, at `http://192.168.0.252:3001/status/homelab`
 - Sections match the monitor groups: Infrastructure, Family Services, Minecraft
 - Status pages don't require a login, so anyone on the LAN can view it. Nothing sensitive goes in monitor names or descriptions.
