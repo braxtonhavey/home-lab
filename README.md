@@ -2,8 +2,8 @@
 
 A self-hosted home lab for my family's network, built to learn virtualization, containers, DNS, and (later) network security tooling. I use Claude AI for help planning, organizing, and learning how to document. I manually review documentation.
 
-> **Status:** Phase 1 (Pi-hole + Jellyfin + Homepage + Minecraft Server) complete except Uptime Kuma. Phase 1.5: Homepage and Minecraft server running.
-> **Last updated:** December 6, 2026
+> **Status:** Phase 1 complete (Pi-hole, Jellyfin, Homepage, Minecraft Server, and Uptime Kuma). Phase 1.5: Homepage and Minecraft server running.
+> **Last updated:** December 7, 2026
 
 ---
 
@@ -61,15 +61,16 @@ Static addresses sit outside the router's DHCP pool.
 
 ## Service URLs
 
-| Service              | URL                           |
-| -------------------- | ----------------------------- |
-| Proxmox              | `https://192.168.0.253:8006`  |
-| Pi-hole admin        | `http://192.168.0.252/admin/` |
-| Jellyfin             | `http://192.168.0.252:8096`   |
-| Uptime Kuma          | `http://192.168.0.252:3001`   |
-| Homepage             | `http://192.168.0.252:3000`   |
-| Minecraft Server     | `192.168.0.252:25565`         |
-| Minecraft Voice Chat | `192.168.0.252:24454/udp`     |
+| Service                 | URL                                        |
+| ----------------------- | ------------------------------------------ |
+| Proxmox                 | `https://192.168.0.253:8006`               |
+| Pi-hole admin           | `http://192.168.0.252/admin/`              |
+| Jellyfin                | `http://192.168.0.252:8096`                |
+| Uptime Kuma             | `http://192.168.0.252:3001`                |
+| Uptime Kuma status page | `http://192.168.0.252:3001/status/homelab` |
+| Homepage                | `http://192.168.0.252:3000`                |
+| Minecraft Server        | `192.168.0.252:25565`                      |
+| Minecraft Voice Chat    | `192.168.0.252:24454/udp`                  |
 
 ---
 
@@ -82,8 +83,8 @@ Static addresses sit outside the router's DHCP pool.
 | [03 – Pi-hole](docs/03-pihole.md)                    | Deployment, testing, blocklists, rollout, rollback  |
 | [04 – Jellyfin](docs/04-jellyfin.md)                 | Setup, media naming, security settings              |
 | [05 – Homepage](docs/05-homepage.md)                 | Dashboard setup and config                          |
-| [06 – Uptime Kuma](docs/06-uptime-kuma.md)           | In progress                                         |
-| [07 – Minecraft Server](docs/07-minecraft-server.md) | Minecraft server for friends, including voice chat  |
+| [06 – Uptime Kuma](docs/06-uptime-kuma.md)           | Deployment, design decisions, monitors, status page |
+| [07 – Minecraft Server](docs/07-minecraft-server.md) | Server setup, plugins, voice chat, dns              |
 | [Troubleshooting](docs/troubleshooting.md)           | Problems I hit and how I fixed them                 |
 | [docker-compose.yml](docker/docker-compose.yml)      | Current container definitions (secrets removed)     |
 
@@ -99,14 +100,14 @@ Static addresses sit outside the router's DHCP pool.
 - [x] Deploy Pi-hole and Jellyfin
 - [x] Roll Pi-hole out to family via router DHCP
 - [x] Scheduled Proxmox VM backups
-- [ ] Uptime Kuma monitoring
+- [x] Uptime Kuma monitoring
 
 **Phase 1.5**
 - [x] Homepage dashboard
 - [ ] GPU passthrough for Jellyfin hardware transcoding (NVENC)
 - [ ] Move media to NAS over NFS, remove temporary disk
 - [ ] Switch Proxmox VM backups to target NAS
-- [ ] Set up Homepage widgets
+- [ ] Set up Homepage widgets (Partially complete with Uptime Kuma widget)
 - [x] Minecraft server for friends (via playit.gg, no port forwarding)
 - [ ] Plugins for Jellyfin
 
