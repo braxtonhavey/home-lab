@@ -1,9 +1,9 @@
 # Home Lab
 
-A self-hosted home lab for my family's network, built to learn virtualization, containers, DNS, and (later) network security tooling. Used Claude AI for help planning, organizing, and learning how to document. I manually review documentation.
+A self-hosted home lab for my family's network, built to learn virtualization, containers, DNS, and (later) network security tooling. I use Claude AI for help planning, organizing, and learning how to document. I manually review documentation.
 
-> **Status:** Phase 1 (Pi-hole + Jellyfin + Homepage + Minecraft Server) running. Uptime Kuma in progress.
-> **Last updated:** 2026-11-11
+> **Status:** Phase 1 (Pi-hole + Jellyfin + Homepage + Minecraft Server) complete except Uptime Kuma. Phase 1.5: Homepage and Minecraft server running.
+> **Last updated:** December 6, 2026
 
 ---
 
@@ -28,7 +28,7 @@ flowchart TD
 	VM --> PH["Pi-hole<br/>:53, :80"]
 	VM --> JF["Jellyfin<br/>:8096"]
 	VM --> UK["Uptime Kuma<br/>:3001"]
-	VM --> MC["Minecraft<br/>:25565"]
+	VM --> MC["Minecraft<br/>:25565, :24454/udp"]
 	MC -.->|"playit.gg tunnels (game + voice)"| NET[Whitelisted Friends]
 	FAM -. DNS queries .-> PH
 ```

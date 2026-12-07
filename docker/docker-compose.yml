@@ -48,8 +48,11 @@ services:
     ports: ["3001:3001"]
     volumes: ["./uptime-kuma:/app/data"]
 
-  minecraft:
+minecraft:
     image: itzg/minecraft-server:latest
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
     container_name: minecraft
     restart: unless-stopped
     tty: true
@@ -60,18 +63,57 @@ services:
     volumes: ["./minecraft:/data"]
     environment:
       EULA: "TRUE"
-      TYPE: PAPER
+      VERSION: "26.3"
+      TYPE: "PAPER"
       MEMORY: ${MC_MEMORY}
       TZ: ${TZ}
+      MOTD: "Twists Season 1"
+
+      # World
+      LEVEL: "world"
+      SEED: ""
+      LEVEL_TYPE: "minecraft:normal"
+      VIEW_DISTANCE: "10"
+      SIMULATION_DISTANCE: "10"
+      SPAWN_PROTECTION: "0"
+
+      # Gameplay
+      DIFFICULTY: "hard"
+      MODE: "survival"
+      PVP: "TRUE"
+      FORCE_GAMEMODE: "FALSE"
+      ALLOW_FLIGHT: "TRUE"
+      SPAWN_MONSTERS: "TRUE"
+      SPAWN_ANIMALS: "TRUE"
+      SPAWN_NPCS: "TRUE"
+
+      # Players
+      MAX_PLAYERS: "8"
       ENABLE_WHITELIST: "TRUE"
       ENFORCE_WHITELIST: "TRUE"
-      ENABLE_RCON: "FALSE"
       ONLINE_MODE: "TRUE"
       WHITELIST: ${MC_WHITELIST}
       OPS: ${MC_OPS}
+
+      # RCON CMDs, (40 is default Max Health)
+      ENABLE_RCON: "TRUE"
+      RCON_CMDS_STARTUP:  |-
+        gamerule keepInventory false
+        gamerule playersSleepingPercentage 10
+      RCON_CMDS_FIRST_CONNECT:  |-
+        attribute @a minecraft:max_health base set 40
+
+      # Plugins
       MODRINTH_PROJECTS:  |
         simple-voice-chat
         chunky
+        veinminer
+        veinminer-enchantment
+        voxy-server-side
+        voicemessages
+        stairsit
+        bigger-stack-size
+        crazyenchantments
 
   playit:
     image: ghcr.io/playit-cloud/playit-agent:latest

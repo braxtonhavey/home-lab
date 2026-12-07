@@ -21,6 +21,13 @@ Problems I've hit, what caused them, and how I fixed them.
 
 ---
 
+### Minecraft: `UnknownDependencyException: Unknown/missing dependency plugins: [Veinminer]`
+
+**Date:** 2026-12  
+**Cause:** `veinminer-enchantment` is an add-on that requires the main Veinminer plugin, which wasn't in `MODRINTH_PROJECTS`. Paper skipped loading the add-on.  
+**Diagnose:** `docker compose logs --tail 60 minecraft` showed `Could not load 'plugins/veinminer-enchant-2.14.1.jar'` with the missing dependency named.  
+**Fix:** Added `veinminer` to `MODRINTH_PROJECTS` (above `veinminer-enchantment`), then `docker compose up -d minecraft` to recreate the container with the new list.
+
 ### Template
 
 ```

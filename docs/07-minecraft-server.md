@@ -36,31 +36,82 @@ flowchart LR
 - playit agent runs: `As a Docker container`
 
 ```yaml
-minecraft:
-    image: itzg/minecraft-server:latest
-    container_name: minecraft
-    restart: unless-stopped
-    tty: true
-    stdin_open: true
-    ports:
-      - "25565:25565"
-      - "24454:24454/udp"
-    volumes: ["./minecraft:/data"]
-    environment:
-      EULA: "TRUE"
-      TYPE: PAPER
-      MEMORY: ${MC_MEMORY}
-      TZ: ${TZ}
-      ENABLE_WHITELIST: "TRUE"
-      ENFORCE_WHITELIST: "TRUE"
-      WHITELIST: ${MC_WHITELIST}
-      OPS: ${MC_OPS}
-      MODRINTH_PROJECTS:  |
-        simple-voice-chat
-        chunky
+minecraft:  
+image: itzg/minecraft-server:latest  
+dns:  
+- 1.1.1.1  
+- 8.8.8.8  
+container_name: minecraft  
+restart: unless-stopped  
+tty: true  
+stdin_open: true  
+ports:  
+- "25565:25565"  
+- "24454:24454/udp"  
+volumes: ["./minecraft:/data"]  
+environment:  
+EULA: "TRUE"  
+VERSION: "26.3"  
+TYPE: "PAPER"  
+MEMORY: ${MC_MEMORY}  
+TZ: ${TZ}  
+MOTD: "Twists Season 1"
+
+# World  
+LEVEL: "world"  
+SEED: ""  
+LEVEL_TYPE: "minecraft:normal"  
+VIEW_DISTANCE: "10"  
+SIMULATION_DISTANCE: "10"  
+SPAWN_PROTECTION: "0"
+
+# Gameplay  
+DIFFICULTY: "hard"  
+MODE: "survival"  
+PVP: "TRUE"  
+FORCE_GAMEMODE: "FALSE"  
+ALLOW_FLIGHT: "TRUE"  
+SPAWN_MONSTERS: "TRUE"  
+SPAWN_ANIMALS: "TRUE"  
+SPAWN_NPCS: "TRUE"
+
+# Players  
+MAX_PLAYERS: "8"  
+ENABLE_WHITELIST: "TRUE"  
+ENFORCE_WHITELIST: "TRUE"  
+ONLINE_MODE: "TRUE"  
+WHITELIST: ${MC_WHITELIST}  
+OPS: ${MC_OPS}
+
+# RCON CMDs, (40 is default Max Health)  
+ENABLE_RCON: "TRUE"  
+RCON_CMDS_STARTUP: |-  
+gamerule keepInventory false  
+gamerule playersSleepingPercentage 10  
+RCON_CMDS_FIRST_CONNECT: |-  
+attribute @a minecraft:max_health base set 40
+
+# Plugins  
+MODRINTH_PROJECTS: |  
+simple-voice-chat  
+chunky  
+veinminer  
+veinminer-enchantment  
+voxy-server-side  
+voicemessages  
+stairsit  
+bigger-stack-size  
+crazyenchantments
 ```
 
+### DNS
+
+- The container uses `1.1.1.1` and `8.8.8.8` directly instead of Pi-hole.
+- Pi-hole runs on the same VM, so if it's down or still starting, the server can't download Paper/plugins and fails to start. This removes that dependency.
+- Only affects this container. The rest of the network still uses Pi-hole through the router's DHCP.
+
 ## Simple Voice Chat 
+
 - Installed through `MODRINTH_PROJECTS` (`simple-voice-chat`) as a Paper plugin. 
 - Uses its own **UDP** port, `24454`, separate from the game port. 
 - playit.gg has a **second tunnel** (UDP) pointing to `192.168.0.252:24454`. 
@@ -71,13 +122,29 @@ minecraft:
 	``` 
 - Without `voice_host`, clients try the game address on port 24454, which doesn't exist through playit, and voice chat fails to connect. 
 - Restart after changing: `docker restart minecraft`.
+
+## Plugins
+
+Installed automatically from Modrinth via `MODRINTH_PROJECTS`.
+
+| Plugin | Purpose |
+| --- | --- |
+| simple-voice-chat | Proximity voice chat (UDP 24454) |
+| voicemessages | Voice message add-on for Simple Voice Chat |
+| chunky | World pre-generation |
+| veinminer + veinminer-enchantment | Vein mining (the enchantment add-on requires veinminer) |
+| voxy-server-side | Server-side support for Voxy (far render distance) |
+| stairsit | Sit on stairs |
+| bigger-stack-size | Larger item stacks |
+| crazyenchantments | Custom enchantments |
+
 ### Resources
 
 | Setting                | Value |
 | ---------------------- | ----- |
 | Memory given to server | `8GB` |
 | View distance          | `10`  |
-| Max players            | `20`  |
+| Max players            | `8`   |
 
 > The Docker VM has 16 GB total, shared with Jellyfin, Pi-hole, Homepage, and Uptime Kuma. If the server lags or the VM runs out of memory, RAM can be increased as the Proxmox Server has 32 GB. Otherwise, another method will have to be found if I want to keep the server running simultaneously.
 
@@ -87,9 +154,8 @@ minecraft:
 
 - [x] **Whitelist enabled** (`white-list=true`, `enforce-whitelist=true` in `server.properties`), so only approved players can join
 - [x] **online-mode=true**, so players must own a real Minecraft account (prevents name impersonation)
-- [x] RCON disabled, or not exposed through the tunnel
-- [x] Only two ports are tunneled: 25565/tcp (game) and 24454/udp (voice chat).
-- [x] Server kept updated
+- [x] RCON is available, but is not tunneled
+- [x] Only two ports are tunneled: 25565/tcp (game) and 24454/udp (voice chat)
 
 ### Managing players
 
@@ -107,7 +173,7 @@ Approved players: `In whitelist.json`
 ## Backups
 
 
-- World folder: `<~homelab/minecraft/world>`
+- World folder: `<~/homelab/minecraft/world>`
 - Method: `Proxmox VM backup`
 - Note: Stop or `save-off` the server before copying the world manually to avoid corruption.
 
